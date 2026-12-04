@@ -2,7 +2,7 @@ const express = require('express')
 const app = express()
 const { PORT } = require('./util/config')
 const { connectToDatabase } = require('./util/db')
-const { syncModels } = require('./models/index')
+// const { syncModels } = require('./models/index')
 
 const middleware = require('./util/middleware')
 const usersRouter = require('./controllers/users')
@@ -22,7 +22,7 @@ app.use('/api/reset', resetRouter)
 const start = async () => {
   try {
     await connectToDatabase()
-    await syncModels()
+    // await syncModels()
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`)
     })

@@ -4,11 +4,11 @@ const User = require('./user')
 User.hasMany(Blog)
 Blog.belongsTo(User)
 
-const syncModels = async () => {
-  User.sync({ alter: true })
-  Blog.sync({ alter: true })
-}
+// const syncModels = async () => {
+//   User.sync({ alter: true })
+//   Blog.sync({ alter: true })
+// }
 
 module.exports = {
-  Blog, User, syncModels
+  Blog, User, 
 }

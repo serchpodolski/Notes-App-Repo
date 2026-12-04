@@ -23,11 +23,21 @@ Blog.init({
   likes: {
     type: DataTypes.INTEGER,
     defaultValue: 0
+  },
+  year: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    validate: {
+      isInt: {
+        min: 1991,
+        max: new Date().getFullYear()
+      }
+    }
   }
 },
 { 
   sequelize,
-  timestamps: false,
+  timestamps: true,
   underscored: true, 
   modelName: 'blog' 
 }
