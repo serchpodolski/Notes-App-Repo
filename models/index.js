@@ -1,8 +1,12 @@
 const Blog = require('./blog')
 const User = require('./user')
+const ReadingList = require('./readingList')
 
-User.hasMany(Blog)
 Blog.belongsTo(User)
+User.hasMany(Blog)
+
+User.belongsToMany(Blog, { through: ReadingList, as: 'readBlogs' })
+Blog.belongsToMany(User, { through: ReadingList, as: 'usersMarked' })
 
 // const syncModels = async () => {
 //   User.sync({ alter: true })
@@ -10,5 +14,5 @@ Blog.belongsTo(User)
 // }
 
 module.exports = {
-  Blog, User, 
+  Blog, User, ReadingList
 }
