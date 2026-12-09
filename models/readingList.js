@@ -35,6 +35,8 @@ ReadingList.init({
   sequelize,
   underscored: true,
   timestamps: false,
+  freezeTableName: true,
+  tableName: 'reading_list',
   modelName: 'readingList'
 });
 

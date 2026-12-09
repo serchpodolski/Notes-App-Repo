@@ -1,6 +1,7 @@
 const router = require('express').Router()
 const { User } = require('../models')
 const { Blog } = require('../models')
+const { ReadingList } = require('../models')
 
 const userFinder = async (request, response, next) => {
   try {
@@ -22,15 +23,36 @@ router.get('/', async (request, response, next) => {
   try {
     const users = await User.findAll(
       {
-      include: {
-        model: Blog,
-        attributes: {
-          exclude: ['userId']
+      attributes: ['name', 'username'],
+      include: [
+        // {
+        //   model: Blog,
+        //   attributes: {
+        //     exclude: ['userId']
+        //   }
+        // },
+        {
+          model: Blog,
+          as: 'readBlogs',
+          attributes: ['id', 'url', 'title', 'author', 'likes', 'year'],
+          through: {
+            attributes: []
+          }
         }
-      }
+      ]
     }
   )
-    response.json(users)
+
+    const formattedUsers = users.map(user => {
+      const { name, username, readBlogs } = user
+      return {
+        name,
+        username,
+        readings: readBlogs ?? []
+      }
+    })
+    
+    response.json(formattedUsers)
   } catch (error) {
     next(error)
   }

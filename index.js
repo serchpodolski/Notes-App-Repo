@@ -10,12 +10,14 @@ const blogsRouter = require('./controllers/blogs')
 const loginRouter = require('./controllers/login')
 const authorRouter = require('./controllers/authors')
 const resetRouter = require('./controllers/reset')
+const readlistRouter = require('./controllers/readingLists')
 
 app.use(express.json())
 app.use('/api/blogs', blogsRouter)
 app.use('/api/users', usersRouter)
 app.use('/api/login', loginRouter)
 app.use('/api/authors', authorRouter)
+app.use('/api/readinglists', readlistRouter)
 
 app.use('/api/reset', resetRouter)
 
