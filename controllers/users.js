@@ -2,8 +2,17 @@ const router = require('express').Router()
 const { User } = require('../models')
 const { Blog } = require('../models')
 const { ReadingList } = require('../models')
+const {Op} = require('sequelize')
 
 const userFinder = async (request, response, next) => {
+  const throughWhere = {}
+
+  if (request.query.read === 'true') {
+    throughWhere.read = true
+  } else if (request.query.read === 'false') {
+    throughWhere.read = false
+  }
+
   try {
     request.user = await User.findByPk(request.params.id, {
       attributes: ['name', 'username'],
@@ -12,9 +21,10 @@ const userFinder = async (request, response, next) => {
         as: 'readBlogs',
         attributes: ['id', 'url', 'title', 'author', 'likes', 'year'],
         through: {
-          attributes: ['read', 'id']
+          attributes: ['read', 'id'],
+          where: throughWhere
         }
-      }]
+      }],
     })
     if (!request.user) {
       return response.status(404).end()
