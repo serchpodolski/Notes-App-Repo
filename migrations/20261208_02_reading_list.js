@@ -24,10 +24,10 @@ module.exports = {
           key: 'id'
         }
       },
-      state: {
-        type: DataTypes.ENUM('unread', 'read'),
+      read: {
+        type: DataTypes.BOOLEAN,
         allowNull: false,
-        defaultValue: 'unread'
+        defaultValue: false
       }
     })
   },

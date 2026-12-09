@@ -5,10 +5,16 @@ const { ReadingList } = require('../models')
 
 const userFinder = async (request, response, next) => {
   try {
-    request.user = await User.findByPk(request.params.username, {
-      include: {
+    request.user = await User.findByPk(request.params.id, {
+      attributes: ['name', 'username'],
+      include: [{
         model: Blog,
-      }
+        as: 'readBlogs',
+        attributes: ['id', 'url', 'title', 'author', 'likes', 'year'],
+        through: {
+          attributes: ['read', 'id']
+        }
+      }]
     })
     if (!request.user) {
       return response.status(404).end()
@@ -93,7 +99,8 @@ router.get('/:id', userFinder, async (request, response, next) => {
     if (!request.user) {
       return response.status(404).json({ error: 'user not found' })
     } else {
-      response.json(request.user)
+      const { name, username, readBlogs } = request.user
+      response.json({name, username, readings: readBlogs ?? []})
     }
   } catch (error) {
     next(error)
