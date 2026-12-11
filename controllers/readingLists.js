@@ -2,10 +2,14 @@ const router = require('express').Router()
 const { tokenExtractor } = require('../util/middleware')
 const { ReadingList } = require('../models')
 
-router.post('/', async (request, response, next) => {
-  const { userId, blogId } = request.body
+// Updating the post route to use the updated tokenExtractor
+router.post('/', tokenExtractor, async (request, response, next) => {
+  const { blogId } = request.body
   try {
-    const readingList = await ReadingList.create({ userId, blogId })
+    const readingList = await ReadingList.create({ 
+      user: request.decodedToken.id, 
+      blogId 
+    })
     response.json(readingList)
   } catch (error) {
     next(error)
@@ -22,8 +26,8 @@ router.put('/:id', tokenExtractor, async (request, response, next) => {
     if (readingList.userId !== request.decodedToken.id) {
       return response.status(401).json({ error: 'unauthorized' })
     }
-    if (request.body.read !== undefined) {
-      readingList.read = request.body.read
+    if (read !== undefined) {
+      readingList.read = read
     }
     
     await readingList.save()

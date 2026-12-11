@@ -50,9 +50,13 @@ router.get('/', async (request, response, next) => {
 
 router.post('/', tokenExtractor, async (request, response, next) => {
   try {
-    const user = await User.findByPk(request.decodedToken.id)
-    const blog = await Blog.create({ ...request.body, userId: user.id })
-    response.json(blog)
+    // No need to pull the user anymore, since this is done by the updated tokenExtractor
+    // const user = await User.findByPk(request.decodedToken.id)
+    const blog = await Blog.create({ 
+      ...request.body, 
+      userId: request.decodedToken.id 
+    })
+    response.status(201).json(blog)
   } catch (error) {
     // return response.status(400).json({ error })
     next(error)
@@ -73,8 +77,9 @@ router.get('/:id', blogFinder, (request, response, next) => {
 
 router.delete('/:id',tokenExtractor, blogFinder, async (request, response, next) => {
   try {
-    const user = await User.findByPk(request.decodedToken.id)
-    if (user.id !== request.blog.userId) {
+    // Also removed upon tokenExtractor update
+    // const user = await User.findByPk(request.decodedToken.id)
+    if (request.decodedToken.id !== request.blog.userId) {
       return response.status(401).json({ error: 'unauthorized' })
     }
     await request.blog.destroy()

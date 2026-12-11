@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken')
+const { User, Session } = require('../models')
 const { SECRET } = require('../util/config')
 
 const errorHandler = (error, request, response, next) => {
@@ -21,18 +22,48 @@ const errorHandler = (error, request, response, next) => {
   next(error)
 }
 
-const tokenExtractor = (request, response, next) => {
+// Updated tokenExtractor to perform full-user validation, see previous release for initial implementation
+const tokenExtractor = async (request, response, next) => {
   const authorization = request.get('authorization')
-  if (authorization && authorization.toLowerCase().startsWith('bearer ')) {
-    try {
-      request.decodedToken = jwt.verify(authorization.substring(7), SECRET)
-    } catch (error) {
-      return response.status(401).json({ error: 'token invalid' })
-    }
-  } else {
+  
+  if(!authorization || !authorization.toLowerCase().startsWith('bearer ')){
     return response.status(401).json({ error: 'token missing' })
   }
-  next()
+
+  const rawToken = authorization.substring(7)
+
+  try {
+    const decodedToken = jwt.verify(rawToken, SECRET)
+
+    if(!decodedToken.id) {
+      return response.status(401).json({ error: 'token invalid'})
+    }
+
+    const session = await Session.findOne({
+      where: {
+        token: rawToken,
+        userId: decodedToken.id,
+        active: true
+      }
+    })
+
+    if(!session){
+      return response.status(401).json({ error: 'session invalid or expired' })
+    }
+
+    const user = await User.findByPk(decodedToken.id)
+    if(!user || user.disabled) {
+      session.active = false
+      await session.save()
+      return response.status(401).json({ error: 'user disabled'})
+    }
+
+    request.decodedToken = decodedToken
+    request.session = session
+    next()
+  } catch(error) {
+    next(error)
+  }
 }
 
 module.exports = {
