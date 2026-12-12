@@ -70,6 +70,10 @@ module.exports = {
         onDelete: 'SET NULL',
         onUpdate: 'CASCADE'
       },
+      year:{
+        type: DataTypes.INTEGER,
+        allowNull: false
+      },
       created_at: {
         type: DataTypes.DATE,
         allowNull: false,
