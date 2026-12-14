@@ -7,7 +7,7 @@ module.exports = {
     if (!tableDefinition.year) {
       await queryInterface.addColumn('blogs', 'year', {
         type: DataTypes.INTEGER,
-        allowNull: false
+        allowNull: true
       })
       
       await queryInterface.addConstraint('blogs', {
