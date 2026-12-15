@@ -29,7 +29,7 @@ ReadingList.init({
   read: {
     type: DataTypes.BOOLEAN,
     allowNull: false,
-    defaultValue: 'unread'
+    defaultValue: false
   }
 }, {
   sequelize,

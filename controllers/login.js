@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken')
 const router = require('express').Router()
 const bcrypt = require('bcrypt')
+const crypto = require('crypto')
 
 const { SECRET } = require('../util/config')
 const User = require('../models/user')
@@ -27,7 +28,8 @@ router.post('/', async (request, response) => {
 
   const userForToken = {
     username: user.username,
-    id: user.id
+    id: user.id,
+    jti: crypto.randomUUID().toString() // Generate a unique identifier for the token
   }
 
   const token = jwt.sign(userForToken, SECRET)

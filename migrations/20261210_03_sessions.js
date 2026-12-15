@@ -1,6 +1,4 @@
-const { types } = require('pg')
 const { DataTypes } = require('sequelize')
-const { toDefaultValue } = require('sequelize/lib/utils')
 
 module.exports = {
   up: async({ context: queryInterface }) => {

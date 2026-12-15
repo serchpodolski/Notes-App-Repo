@@ -39,7 +39,7 @@ router.get('/', async (request, response, next) => {
   try {
     const users = await User.findAll(
       {
-      attributes: ['name', 'username'],
+      attributes: { exclude: []},
       include: [
         // {
         //   model: Blog,
@@ -60,11 +60,12 @@ router.get('/', async (request, response, next) => {
   )
 
     const formattedUsers = users.map(user => {
-      const { name, username, readBlogs } = user
+      const { id, name, username, readBlogs } = user
       return {
+        id,
         name,
         username,
-        readings: readBlogs ?? []
+        blogs: readBlogs ?? []
       }
     })
     

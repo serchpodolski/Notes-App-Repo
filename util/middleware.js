@@ -5,6 +5,14 @@ const { SECRET } = require('../util/config')
 const errorHandler = (error, request, response, next) => {
   console.error(error.message)
   console.error(error.name)
+
+  if(error.fields){
+    console.error('Fields:', error.fields)
+  }
+  if(error.parent?.detail){
+    console.error('pg Detail:', error.parent.detail)
+  }
+
   if (error.name === 'CastError') {
     return response.status(400).send({ error: 'malformatted id' })
   } else if (error.name === 'ValidationError') {
@@ -14,6 +22,8 @@ const errorHandler = (error, request, response, next) => {
     return response.status(400).json({ error: messages })
   } else if (error.name === 'SequelizeDatabaseError') {
     return response.status(400).json({ error: 'database error' })
+  } else if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') {
+    return response.status(401).json({ error: 'invalid or expired token' })
   } else if (error.sql) {
     return response.status(400).json({ SQLerror: error.sql, message: error.message })
   } else if (error.original) {

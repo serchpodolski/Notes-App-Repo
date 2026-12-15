@@ -72,7 +72,7 @@ module.exports = {
       },
       year:{
         type: DataTypes.INTEGER,
-        allowNull: false
+        allowNull: true
       },
       created_at: {
         type: DataTypes.DATE,
